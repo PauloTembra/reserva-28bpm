@@ -1,0 +1,37 @@
+name: Publicar casca
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar icones do Drive
+        run: |
+          set -e
+          mkdir -p site
+          cp index.html manifest.json site/
+          dl() { curl -fsSL -o "site/$2" "https://drive.usercontent.google.com/download?id=$1&export=download"; file "site/$2" | grep -q PNG; }
+          dl 1tadhUQsYvreTXO7ln9AIVLl3rFj8bZRO favicon-32.png
+          dl 1MKLiM_s4q54OxrBy1ERj3DMVbg4x6sQi apple-touch-icon.png
+          dl 16SXjQT5H0f05CdanHDr9J8OqOnVV8o-V icon-192.png
+          dl 1UkrdVoEl3_OJMLzS6ZGIv3pBwjHL0xMJ icon-512.png
+          dl 1tbbdPmqHG8riIU9FvosWvj26774GGt3C icon-maskable-512.png
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
